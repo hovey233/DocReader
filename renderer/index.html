@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>资料查阅器</title>
+<script src="boot.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="bar">
+  <div class="dragzone">
+    <span class="dot"></span>
+    <span id="bkName">资料查阅器</span>
+  </div>
+  <div class="wbtns">
+    <button id="btnToc" class="wb" title="目录（C）">☰</button>
+    <button id="btnImm" class="wb" title="沉浸模式：鼠标移开自动隐藏工具栏（H）">👁</button>
+    <button id="btnHover" class="wb" title="隐身模式：鼠标移出窗口就隐藏，移回来再出现">👻</button>
+    <button id="btnTheme" class="wb" title="深色 / 浅色（D）">🌙</button>
+    <button id="btnSet" class="wb" title="设置">⚙</button>
+    <button id="btnPin" class="wb" title="窗口置顶">📌</button>
+    <button id="btnMin" class="wb" title="最小化">─</button>
+    <button id="btnHide" class="wb close" title="收起（Esc）">✕</button>
+  </div>
+</header>
+
+<main id="stage">
+  <!-- 书架 -->
+  <section id="shelf" class="page">
+    <div class="shelf-head">
+      <h1>书库</h1>
+      <span id="shelfSum" class="shelf-sum"></span>
+      <button id="btnOpen" class="pill">＋ 打开 epub</button>
+    </div>
+    <div id="bookList" class="booklist"></div>
+    <div class="shelf-tip">
+      也可以把 <b>.epub</b> 文件直接丢进
+      <a href="#" id="lnkDir">books 文件夹</a>，这里会自动列出来。
+    </div>
+  </section>
+
+  <!-- 正文 -->
+  <section id="reader" class="page hide">
+    <article id="content"></article>
+  </section>
+
+  <!-- 空态 / 错误 -->
+  <section id="msg" class="page hide">
+    <div class="msgbox">
+      <div class="mico">📕</div>
+      <p id="msgText">书库是空的</p>
+      <button id="msgBtn" class="pill">打开一本 epub</button>
+    </div>
+  </section>
+</main>
+
+<footer id="status">
+  <span id="chName">—</span>
+  <span class="sp"></span>
+  <button id="rtTime" class="rtbtn" title="本书累计阅读时长 · 点击看统计（T）">⏱ —</button>
+  <span id="pct">0%</span>
+  <div id="prog"><i id="progFill"></i></div>
+</footer>
+
+<!-- 目录抽屉 -->
+<aside id="tocPane" class="drawer">
+  <div class="dh">
+    <span>目录</span>
+    <button id="tocClose" class="x">✕</button>
+  </div>
+  <div id="tocList" class="toclist"></div>
+</aside>
+
+<!-- 设置抽屉 -->
+<aside id="setPane" class="drawer right">
+  <div class="dh">
+    <span>设置</span>
+    <button id="setClose" class="x">✕</button>
+  </div>
+  <div class="setbody">
+    <div class="srow">
+      <label>主题</label>
+      <div class="seg" id="segTheme">
+        <button data-theme="light" class="on">浅色</button>
+        <button data-theme="sepia">护眼</button>
+        <button data-theme="dark">深色</button>
+      </div>
+    </div>
+    <div class="srow">
+      <label>字号</label>
+      <div class="seg">
+        <button id="fMinus">A－</button>
+        <span id="fVal">16</span>
+        <button id="fPlus">A＋</button>
+      </div>
+    </div>
+    <div class="srow">
+      <label>窗口</label>
+      <div class="seg" id="segSize">
+        <button data-size="small">小</button>
+        <button data-size="mid" class="on">中</button>
+        <button data-size="large">大</button>
+      </div>
+    </div>
+    <div class="srow">
+      <label>置顶</label>
+      <div class="seg">
+        <button id="pinOn">开</button>
+        <button id="pinOff" class="on">关</button>
+      </div>
+    </div>
+    <div class="srow">
+      <label>收工具栏</label>
+      <div class="seg">
+        <button id="immOn">开</button>
+        <button id="immOff" class="on">关</button>
+      </div>
+    </div>
+    <div class="srow">
+      <label>整窗隐藏</label>
+      <div class="seg">
+        <button id="hbOn">开</button>
+        <button id="hbOff" class="on">关</button>
+      </div>
+    </div>
+    <div class="srow">
+      <label>阅读时间</label>
+      <div class="seg">
+        <button id="btnStat">查看统计</button>
+      </div>
+    </div>
+    <div class="srow col">
+      <label>文件</label>
+      <button id="btnOpen2" class="pill wide">打开其他 epub</button>
+      <button id="btnShelf" class="linkbtn plain">回到书库</button>
+    </div>
+    <p class="note">快捷键：<b>Alt+D 显隐窗口（全局）</b> · Esc 收起 · ←→ 翻章 · 空格 翻页 · C 目录 · T 阅读统计 · D 深色 · H 收工具栏<br>整窗隐藏开启后，鼠标一移出窗口就立刻收起；移回原位置并停留 2 秒才重新出现。按 Alt+D 关掉的窗口不会被鼠标弹回来，再按一次 Alt+D 才回来。</p>
+  </div>
+</aside>
+
+<!-- 阅读统计抽屉 -->
+<aside id="statPane" class="drawer right">
+  <div class="dh">
+    <span>阅读统计</span>
+    <button id="statClose" class="x">✕</button>
+  </div>
+  <div class="setbody">
+    <div class="stat-sum">
+      <div class="ss-i"><b id="statAll">—</b><span>累计</span></div>
+      <div class="ss-i"><b id="statToday">—</b><span>今天</span></div>
+      <div class="ss-i"><b id="statBooks">—</b><span>本数</span></div>
+    </div>
+    <div id="statList" class="statlist"></div>
+    <button id="statClear" class="linkbtn">清空全部统计</button>
+    <p class="note">只统计「窗口在前台 + 5 分钟内有操作」的时间。切到别的程序、最小化、整窗隐藏、停在书库时都不计。</p>
+  </div>
+</aside>
+
+<div id="shade" class="hide"></div>
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
