@@ -1,0 +1,14 @@
+{
+  "name": "docreader",
+  "version": "1.0.0",
+  "description": "Desktop document viewer",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "44.9.0",
+    "rcedit": "^5.0.1"
+  }
+}
